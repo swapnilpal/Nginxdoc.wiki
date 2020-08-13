@@ -44,11 +44,12 @@ http://nginx.org/en/docs/configure.html
 -> Nginx configuration path : --conf-path=/usr/local/etc/nginx/nginx.conf
 
 https://thoughtbot.com/blog/the-magic-behind-configure-make-make-install
-./configure is responsible for getting ready to build the software on your specific system. It makes sure all of the dependencies for the rest of the build and install process are available, and finds out whatever it needs to know to use those dependencies.
+**./configure** is responsible for getting ready to build the software on your specific system. It makes sure all of the dependencies for the rest of the build and install process are available, and finds out whatever it needs to know to use those dependencies.
 
-make - utility for building and maintaining groups of programs.
+**make** - utility for building and maintaining groups of programs.
 Once configure has done its job, we can invoke make to build the software. This runs a series of tasks defined in a Makefile to build the finished program from its source code.
-make install: Now that the software is built and ready to run, the files can be copied to their final destinations. The make install command will copy the built program, and its libraries and documentation, to the correct locations.
+
+**make install**: Now that the software is built and ready to run, the files can be copied to their final destinations. The make install command will copy the built program, and its libraries and documentation, to the correct locations.
 Steps for manual configuration of nginx from start:
 
 `sudo ./configure --sbin-path=/usr/local/bin/nginx --conf-path=/usr/local/etc/nginx/nginx.conf --error-log-path=/var/log/nginx/error.log --http-log-path=/var/log/nginx/access.log --with-pcre --pid-path=/var/run/nginx.pid`
@@ -79,8 +80,11 @@ Note:  just change the path according to the PID path & nginx path which we have
 -> include  mime.types; is for including all extensions like html, css,images,etc which is defined inside a mime.types file. mime .types file directory is  MAC: /usr/local/etc/nginx/  , 
 Ubuntu : etc/nginx/
 -> Listen is for the port on which your application will listen.
+
 -> server_name as name suggests its name of your application. So either put an application name or Ip address which is pointing to your server.
--> root holds the path of your application from where it needs to serve the request or process the request. i.e your code directory
+
+-> root holds the path of your application from where it needs to serve the request or process the request. i.e your code directory.
+
 -> Below code is written inside nginx.conf file.
 
 `events {`
@@ -103,8 +107,11 @@ https://www.digitalocean.com/community/tutorials/understanding-nginx-server-and-
 **Location Block:**
 
 -> A location block lives within a server block and is used to define how Nginx should handle requests for different resources and URIs for the parent server. The URI space can be subdivided in whatever way the administrator likes using these blocks. It is an extremely flexible model.
+
 -> Location block is at server level means there will be different location blocks for different servers which are defined inside the server block.
+
 -> location block defined outside block will throw the following error. 
+
 nginx: [emerg] "location" directive is not allowed here in /usr/local/etc/nginx/nginx.conf:27
 
 
@@ -154,7 +161,9 @@ nginx: [emerg] "location" directive is not allowed here in /usr/local/etc/nginx/
 
 # Variables: 
 -> As we can see that nginx syntax closely resembles a programming language only where you can define variables, you can write if statements as well.
+
 -> You can create your own variable like this with prefix $ e.g. $var or $abc or you can use the nginx defined variables.
+
 For system defined variable :
 http://nginx.org/en/docs/varindex.html
 
@@ -167,6 +176,7 @@ args returned empty because we didn’t pass any arguments in uri.
 
 
 -> As you can see above we have used system defined variables like we can use our own variables as well to check or process some events with some condition or so on.
+
 NOTE: Using conditional operator (if block) inside location is quite risky as it can behave in unexpected or quite different ways then you expect to work.
 For detail please refer https://www.nginx.com/resources/wiki/start/topics/depth/ifisevil/ 
 
@@ -195,7 +205,9 @@ Output:
 
 **Redirect**
 -> Redirect status code is 300 series i.e 307.
+
 -> So to handle redirect requests while  returning we need to pass the status code as 307.
+
 -> For example if we want to access image then the path is 
 http://localhost:8080/thumb.png
 But we want it to be served on /logo as well. Currently if someone enters /logo then it will throw 404 errors.
@@ -207,7 +219,9 @@ To redirect we can do it like this and it will redirect to thumb.png location
 
 **Rewrite:**
 -> Rewrite doesn’t change the uri but internally it redirects to that page.
+
 -> When the value is rewritten it also gets reevaluated by nginx as completely new requests.
+
 -> Reevaluation also makes the rules more powerful but it also takes additional system resources to process them.
 
 `rewrite ^/users/\w+ /redirectedurl;`
@@ -220,6 +234,7 @@ Output :
 
 
 -> As you can see that browser url is still pointing to uses/swapnil but the request is served from /redirectedurl. So the request is rewritten internally without the knowledge of the client or users.
+
 -> So consider a scenario where you want a specific user you need to serve the request from a different location.
 
 
@@ -238,8 +253,11 @@ Output : As you can see for swapnil request served from different location & req
 
 
 ->(\w+) captures the username & serves as 1st capture group in  /redirectedurl/$1 as $1.
+
 -> so if there is a second capture group like this /users/(\w+)/something then we could have access to that value like this  /redirectedurl/$1 $2.
+
 -> So it gives priority to /redirectedurl/swapnil  in case of swapnil user served from a different location.
+
 -> We can further rewrite the above url to serve some other request like this.
 
 -> So i have rewritten the /redirectedurl/swapnil to /thumb.png  so now it will not serve the request from a special location block but it will display the image.
@@ -279,9 +297,13 @@ Output:
 # try_files
 try_files path1 path2 final;
 -> In try_files it will first search for the 1st path that is present in application then regardless of what uri path you have specified it will serve the request for path1 uri & if path1 doesn't exist then it will serve the request from path2 & so on.
+
 -> if none of the path exists then it will go to the final path & for final path nginx does  internal rewrite & reevaluation for processing request.
+
 -> if you specified path1 ,path2 ,final path & location is set for path2 or some other location then the specified path will be able to serve the request.
+
 -> path1 is always given priority in the list. 
+
 `try_files /index.html  /process ;`
 
           `set $weekdays "NO";`
@@ -311,6 +333,7 @@ try_files path1 path2 final;
 -> So over here index.html is given priority and by default request is served from this location only regardless of what uri you enter in the browser except location uri.
 
 -> In the below output you can see I have entered http://localhost:8080/thumb.png but page showing is index.html. 
+
 -> but if i enter the /redirectedurl, /redirectedurl/swapnil ,/process it will serve the request from location blocks.
 
 -> In the above nginx configuration if you can see this location block over here when you enter the /logo it serves index.html page only.
@@ -319,7 +342,9 @@ try_files path1 path2 final;
            `return 307 /thumb.png;`
          `}`
 -> The /logo is redirected to thumb.png url and there is no location block for thumb.png so the request is served from 1st path i.e index.html.
+
 -> In my nginx configuration file i have changed the index.html to index1.html now if path1 doesn’t exist it will serve the request from path2.
+
 `try_files /index1.html  /process;`
 
 -> I have entered thumb.png in url but data showing is of process location block.
@@ -329,21 +354,29 @@ try_files path1 path2 final;
 
 
 -> Now i have specified $uri at first path which means serve the request from project first and if some other url entered outside project or not specified in location block the request will serve from path 2 ,3 or final path.
-try_files $uri /index1.html  /process ;
+
+`try_files $uri /index1.html  /process ;`
+
 -> In the below screenshot as you can see request is served for index.html but in 2nd screenshot you can see i have entered /something and request is served from final path that is process location block because path1 is uri & its not the path of project, path2 index1.html doesn’t exists so the last is final block and it has served the request.
 
 
 
 
 -> So there might be a question what if the final path also doesn’t exist then what? 
+
 -> I have previously specified that before processing the final url it does internal rewrite & reevaluation for processing requests.
+
 -> I have changed the final path process to process1 for which there is no location block but still request is served.
+
 -> So to handle 404 requests we can use the final path & design a good web page for 404 pages.
+
 `try_files $uri /index1.html /process1;`
 
 Named Location:
 -> There is something called a named location in this  revaluation is not done but a call is definitely made.
+
 -> So we need to define it with @ & same thing  in the location block as well.
+
 `try_files $uri /index1.html /process @friendly_location_404 ;`
 
          `location @friendly_location_404{`
@@ -354,19 +387,28 @@ Named Location:
 # Logging :
 
 ->  Logging is a very important aspect of a web server whether it's an error or some malicious things happening on the server.  
+
 -> Nginx provides 2 logs type :
 Access Log & Error Log 
+
 -> Error log as name suggests any error comes while serving the request then it is logged in error.log like 404 or internal server error.
+
 -> Access log for all requests made to the server.
+
 -> Logging is also enabled by default so in most cases leaving the log configuration as it will work but understanding how to change it is important.
+
 -> So for some conditions like js or css error you might need to off the log or creating resource specific log can both help resource usage and help to improve. 
+
 -> So common mistake we made is 404 is logged in only error.log but not the requested uri is logged in access.log but with actual error with details is logged in error.log
 
 
 -> A properly handled 404 request won’t produce any error like above we have handled.
+
 -> If there is some error while configuring the nginx server apart from syntax error that too is logged in error.log.
+
 I have tried something like this 
  root /Users/Apple/learning/Nginx/demo  /path/demosite; 
+
 Error is logged in error.log and it is displayed in cmd line as well.
 
 
@@ -375,10 +417,12 @@ Error is logged in error.log and it is displayed in cmd line as well.
 
 
 -> For some url you might need to create custom log file 
+
 `location /process {`
                 `access_log /var/log/nginx/custom_access.log;`
                 `return 200 "$host\n $uri \n $args \n $date_gmt \n $date_local \n $document_root \n Weekdays => $weekdays";`
           `}`
+
 -> As soon as you reload the server on the following path a new file is created.
 
 
@@ -458,8 +502,11 @@ Directives:
 **PHP Processing, php & nodejs configured :**
 
 -> Upto now we have configured the nginx to serve static content and leave the rendering of content based on its content type.
+
 -> Nginx can’t embed server side programming languages into its own process. Meaning all requests for dynamic content have to deal with a complete spread process like PHP-FPM.
+
 -> So to handle PHP requests we need to create stand-alone php server i.e PHP-FPM to process the request & return the response to nginx server.
+
 -> Nginx is a reverse proxy by design, and passing dynamic requests to a backend like PHP-fpm and serving the processed content back to the user is doing exactly that. Being a reverse proxy.
   
 
@@ -481,17 +528,23 @@ Directives:
                 `proxy_pass  "http://localhost:3000/";`
 `}`
 -> **Porxy_pass :** As you know nginx usually runs on its own express.js server for serving the request then what's the use of nginx server? Why do we need it?
+
 -> Nginx has the ability to scale out your infrastructure. Nginx is built to handle many concurrent connections at the same time.
+
 -> So proxy_pass basically used to divert the request to another server.
+
 -> Proxying in Nginx is accomplished by manipulating a request aimed at the Nginx server and passing it to other servers for the actual processing. The result of the request is passed back to Nginx, which then relays the information to the client. The other servers in this instance can be remote machines, local servers, or even other virtual servers defined within Nginx. The servers that Nginx proxies requests to are known as upstream servers.
 
 
 
 #Worker Processes:
 -> Worker processes are used to process the request from the client.
+
 -> As you can see in the below image there are 2 process running for nginx
+
 nginx: master process nginx which is an actual nginx service which responds to nginx: worker process which is responsible for listening to the client request & returns the response.
--> The default number of processes is 1 which is shown below, you can change the worker process to any number you want from nginx.conf file but it’s not that much useful .
+-> The default number of processes is 1 which is shown below, you can change the worker process to any number you want from nginx.conf file but it’s not that much useful.
+
 -> Nginx's asynchronous design means a single worker can fully utilise a single CPU core. No more and no less. This directive can simply be set to 'auto' to follow this principle.
 
 worker_processes  1
@@ -501,7 +554,9 @@ worker_processes  1
 -> Just to demonstrate I have set the worker_processes  3 and you can see below its showing 3 worker processes are running.
  
 -> As nginx processes handles the request asynchronously meaning they will handle the request as fast as hardware capabilities  and creating a 2nd or 3rd server will not increase the hardware capabilities. 
+
 -> So a single worker process will run at its 100% capabilities on one cpu and adding 2nd means both processes will run at 50% of its capabilities and so on in that cpu.
+
 -> You can check the how many cpu are there in your system 
 Linux : nproc or lscpu
 Mac : sysctl -n hw.physicalcpu
@@ -510,8 +565,11 @@ Mac : sysctl -n hw.physicalcpu
 Worker_connections: this sets the number of connections each worker can accept against the cpu. And this number you can't define at its own as there is some limit that the server can accept the connections.
 ulimit -n  will show the max number of connections a server can accept.
 -> worker_connection is defined inside the events block.
+
 -> one more thing now we also have the maximum number of concurrent connections our server accepts.
+
 -> which means number of worker_processes * worker_connections = max connections.
+
 -> Another directives is pid which we defined while configuring the nginx that we can change it without rebuilding the nginx again using pid new path.
 
 # Buffering & Timeout
@@ -519,8 +577,11 @@ NOTE: Buffering & timeout value should be set as default but we should know it i
 Buffers
 -> Another incredibly important tweak we can make is to the buffer size. If the buffer sizes are too low, then Nginx will have to write to a temporary file causing the disk to read and write constantly. There are a few directives we’ll need to understand before making any decisions.
 -> client_body_buffer_size: This handles the client buffer size, meaning any POST actions sent to Nginx. POST actions are typically form submissions.
+
 -> client_header_buffer_size: Similar to the previous directive, only instead it handles the client header size. For all intents and purposes, 1K is usually a decent size for this directive.
+
 -> client_max_body_size: The maximum allowed size for a client request. If the maximum size is exceeded, then Nginx will spit out a 413 error or Request Entity Too Large.
+
 -> large_client_header_buffers: The maximum number and size of buffers for large client headers.
 
 `client_body_buffer_size 10K;`
@@ -530,8 +591,11 @@ Buffers
 
 Timeouts
 -> Timeouts can also drastically improve performance.
+
 ->The client_body_timeout and client_header_timeout directives are responsible for the time a server will wait for a client body or client header to be sent after request. If neither a body or header is sent, the server will issue a 408 error or Request time out.
+
 -> The keepalive_timeout assigns the timeout for keep-alive connections with the client. Simply put, Nginx will close connections with the client after this period of time.
+
 -> Finally, the send_timeout is established not on the entire transfer of answer, but only between two operations of reading; if after this time client will take nothing, then Nginx is shutting down the connection.
 
 `client_body_timeout 12;`
@@ -546,7 +610,9 @@ https://www.digitalocean.com/community/tutorials/how-to-optimize-nginx-configura
 # Adding Dynamic Modules:
 
 -> Adding a dynamic module is something like you want to update the existing nginx with more functionalities and all.
+
  -> So we will rebuild the existing nginx module, if you want you can create another nginx with an updated version.
+
 -> To get the existing configure modules run the command 
 `nginx -V`
 
