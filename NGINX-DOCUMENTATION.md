@@ -1,11 +1,17 @@
 NGINX is open source software for web serving, reverse proxying, caching, load balancing, media streaming, and more. It started out as a web server designed for maximum performance and stability. In addition to its HTTP server capabilities, NGINX can also function as a proxy server for email (IMAP, POP3, and SMTP) and a reverse proxy and load balancer for HTTP, TCP, and UDP servers.
 # Apache Vs Nginx
 -> Apache is by default configured at PREFORK mode, which means response is to handle one request at a time.
+
 -> Nginx deals with requests asynchronously, which means a single nginx process can serve multiple requests concurrently.
+
 -> Because of this asynchronous design nginx can’t embed server side programming languages into its own process. Meaning all requests for dynamic content have to deal with a complete spread process like PHP-FPM then reverse proxy back to client via Nginx.
+
 -> When there is mix content like static(images,etc) & dynamic(PHP scripts) Apache involves the php as well to serve the static content but in Nginx it won't involve php for processing the static content that’s why Nginx is faster than apache.
+
 -> Nginx has high concurrency as it  serves requests asynchronously. 
+
 -> Configuration : Nginx configuration also takes different approach for content. 
+
 Nginx : URI location
 Location /images{
 }
@@ -30,9 +36,11 @@ https://fedoraproject.org/wiki/EPEL
 http://nginx.org/en/download.html
 http://nginx.org/en/docs/configure.html
 -> wget http://nginx.org/download/nginx-1.19.0.tar.gz
+
 -> switch to folder nginx-1.19.0 then configure it with ./configure
 
 -> Nginx path to start & stop nginx servers : --sbin-path=/usr/local/bin/nginx 
+
 -> Nginx configuration path : --conf-path=/usr/local/etc/nginx/nginx.conf
 
 https://thoughtbot.com/blog/the-magic-behind-configure-make-make-install
@@ -58,10 +66,12 @@ Start the nginx with nginx  command and check in the browser by default nginx ru
 **Adding an Nginx Service:**
 -> **systemd :** systemd is only supported by linux machines. If you have then add the systemd service to nginx for start and stop. Example is shown in the below link
 https://www.nginx.com/resources/wiki/start/topics/examples/systemd/
+
 Note:  just change the path according to the PID path & nginx path which we have set while configuration above. And Configure the systemctl to automatically start the nginx after reboot machines.
 
 **# Understanding configuration terms:**
--> server_name  localhost ⇒ Name and value are directives
+-> server_name  localhost ⇒ Name and value are directives.
+
 -> http {} ⇒ Context, Section which holds the directives. So basically it is http context like wise there is server context , location context. 
 
 # Creating Virtual Host:
@@ -71,7 +81,7 @@ Ubuntu : etc/nginx/
 -> Listen is for the port on which your application will listen.
 -> server_name as name suggests its name of your application. So either put an application name or Ip address which is pointing to your server.
 -> root holds the path of your application from where it needs to serve the request or process the request. i.e your code directory
--> Below code is written inside nginx.conf file
+-> Below code is written inside nginx.conf file.
 
 `events {`
 `}`
@@ -93,8 +103,8 @@ https://www.digitalocean.com/community/tutorials/understanding-nginx-server-and-
 **Location Block:**
 
 -> A location block lives within a server block and is used to define how Nginx should handle requests for different resources and URIs for the parent server. The URI space can be subdivided in whatever way the administrator likes using these blocks. It is an extremely flexible model.
--> Location block is at server level means there will be different location blocks for different servers which are defined inside the server block .
--> location block defined outside block will throw the following error 
+-> Location block is at server level means there will be different location blocks for different servers which are defined inside the server block.
+-> location block defined outside block will throw the following error. 
 nginx: [emerg] "location" directive is not allowed here in /usr/local/etc/nginx/nginx.conf:27
 
 
@@ -893,6 +903,7 @@ https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/
         `}`
     `}`
 `}`
+
 -> **Sticky session** : there are scenarios like user login where user session should stick to one session for that request we can achieve that using the sticky session or persistent session.
 To enable sticky session just ip_hash inside upstream block
 upstream myapp1 {
@@ -901,6 +912,7 @@ upstream myapp1 {
         server srv2.example.com;
         server srv3.example.com;
     }
+
 -> **Least connection** : Another load balancing discipline is least-connected. Least-connected allows controlling the load on application instances more fairly in a situation when some of the requests take longer to complete.
 To enable Least connection just least_conn inside upstream block.
 -> With the least-connected load balancing, nginx will try not to overload a busy application server with excessive requests, distributing the new requests to a less busy server instead.
